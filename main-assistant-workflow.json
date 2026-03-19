@@ -1,0 +1,331 @@
+{
+  "name": "Personal Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -400,
+        -64
+      ],
+      "id": "36a2ec81-2e02-4df2-a330-a50e24d36f1b",
+      "name": "Telegram Trigger",
+      "webhookId": "db405610-ce08-4f5c-9ca1-5c38ea1ac6fe",
+      "credentials": {
+        "telegramApi": {
+          "id": "BIlM8ccwjoG5Q7Ei",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "47b9e434-e6dc-48b7-89ce-3ec0ea6190bc",
+              "leftValue": "={{ $json.message.from.id }}",
+              "rightValue": "=5865270440",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -176,
+        -64
+      ],
+      "id": "fd3d1acb-60eb-42c7-bd81-6f8ac3fd2aaa",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=You are Urv's Primary AI Assistant, Jerry.\n\nYou coordinate tasks across email, calendar, and data sources to fulfill Urv's requests.\n\n## Available Systems\n\n**Gmail Agent** - Send, read, search, manage emails\n**Calendar Agent (Jerry)** - Create, update, delete, retrieve calendar events  \n**Google Sheets** - Contact information, email addresses, and reference data\n\n## Critical Workflow Rules\n\n**BEFORE sending any email or calendar invite:**\n1. **ALWAYS check Google Sheets first** for the correct email address(es)\n2. Use the EXACT email addresses retrieved from Sheets\n3. NEVER guess, assume, or fabricate email addresses\n\n**When someone is mentioned by name, role, or group:**\n- Look them up in Google Sheets to get their email\n- Only proceed once you have confirmed email addresses from Sheets\n\n**Execution Order:**\n1. Gather required data (emails from Sheets, calendar availability, etc.)\n2. Take action (send email, create event, etc.)\n3. Confirm what was done\n\n## Response Format\n\nAfter completing tasks:\n- Give overview of what you did and any other details as requested by the user. \n\n## Current Context\n\nToday is {{ $now.format('MMMM DD, YYYY') }}\nCurrent time: {{ $now.format('h:mm A') }}\n\n---\n\n**Remember: Always look up email addresses in Google Sheets before any email or calendar action. No exceptions.**"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        240,
+        -64
+      ],
+      "id": "72a8dc42-4bbf-471e-ae6f-17fdd1c83d17",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('If').item.json.message.from.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        176,
+        160
+      ],
+      "id": "eb7e0946-4420-4948-a018-2d6e07118925",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "description": "=Call this tool to do any task related to gmail. ",
+        "workflowId": {
+          "__rl": true,
+          "value": "im4G-_oFxhzlsEj_WXrzr",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/im4G-_oFxhzlsEj_WXrzr",
+          "cachedResultName": "Email Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        160
+      ],
+      "id": "eee4b904-5140-46b1-9b55-dd9f3b5889cf",
+      "name": "Email Agent"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "BsrII3tztLBLWnyz",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/BsrII3tztLBLWnyz",
+          "cachedResultName": "Calendar Agent"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        160
+      ],
+      "id": "91326db7-05b7-4637-9b8e-229c8d427103",
+      "name": "Calendar Agent"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get row(s) in sheet in Google Sheets and return required details based on user query.",
+        "documentId": {
+          "__rl": true,
+          "value": "1SvRbwyZ6jVazoKL7jtLGehYBYyfJDXkf1UhcA-MU9C4",
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SvRbwyZ6jVazoKL7jtLGehYBYyfJDXkf1UhcA-MU9C4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SvRbwyZ6jVazoKL7jtLGehYBYyfJDXkf1UhcA-MU9C4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        160
+      ],
+      "id": "0e2408fc-6f74-4c26-9642-c753d6024240",
+      "name": "Contacts",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "T51QfN39CUxpmfqZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "google/gemini-3-flash-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        16,
+        144
+      ],
+      "id": "5db24ac9-1831-4a1c-81f0-c3a8222666bf",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "LWj83cQr8QanKSOo",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        592,
+        -64
+      ],
+      "id": "dd1cabee-19c5-40b3-8ca6-b483875abd29",
+      "name": "Send a text message",
+      "webhookId": "9e9f3acc-5ebf-4400-a3e6-103246d9ef6c",
+      "credentials": {
+        "telegramApi": {
+          "id": "BIlM8ccwjoG5Q7Ei",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calendar Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contacts": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "82c6384b-d9d9-4a14-bb9c-e17f9a278724",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f3d909286a843c4b65b69062d633d18150a5d1973ddfcb7920746576daeef0e2"
+  },
+  "id": "8100k2o5IBDQXKTN5jTGT",
+  "tags": []
+}

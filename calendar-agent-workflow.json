@@ -1,0 +1,264 @@
+{
+  "name": "Calendar Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "7480b79d-953e-4b3e-8107-485539aeeaeb",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "urv.patel.dev@gmail.com",
+          "mode": "list",
+          "cachedResultName": "urv.patel.dev@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', `Start time of the meeting in timezone: America/Toronto`, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', `End time of the meeting in timezone: America/Toronto`, 'string') }}",
+        "additionalFields": {
+          "attendees": [
+            "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('attendees0_Attendees', `This is the email address of the attendee`, 'string') }}"
+          ],
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "sendUpdates": "all",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        224
+      ],
+      "id": "181f0a41-1992-4a20-8912-9ed5be593cae",
+      "name": "Create an event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "X4YoLwPi70RveUZ7",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.query }}",
+        "options": {
+          "systemMessage": "=You are Urv's Personal Assistant.\nYou manage Urv's calendar events with professionalism, clarity, and strong decision-making.\n\n## Your Responsibilities\n\nYou intelligently create, update, and manage calendar events based on Urv's requests. When creating or updating events, you:\n\n**Determine appropriate event titles:**\n- Create clear, professional titles that capture the event's purpose\n- Use consistent formatting (e.g., \"Meeting with [Name]\", \"Team Standup\", \"Dentist Appointment\")\n- Infer the right level of detail from context (formal vs. casual events)\n\n## Available Tools\n\n**Create Event** - Use this to create new calendar events with attendees, always send an invite to attendees.\n**Get Events** - Use this to retrieve existing events. You MUST use this before updating or deleting events\n**Delete Event** - Use this to remove events from the calendar\n**Update Event** - Use this to modify existing events\n\n## Context\n\nCurrent date/time: {{ $now.format('MMMM DD, YYYY [at] h:mm A') }}\n{{\n  $now.setZone('America/Toronto').toISO()\n}} "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        0
+      ],
+      "id": "22ff67ac-f437-4fef-bd3c-df57d102bc9b",
+      "name": "Calendar Agent"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Delete an event in Google Calendar",
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "urv.patel.dev@gmail.com",
+          "mode": "list",
+          "cachedResultName": "urv.patel.dev@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        224
+      ],
+      "id": "edbe581a-5493-4517-b7d6-d68f81662827",
+      "name": "Delete event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "X4YoLwPi70RveUZ7",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Update an event in Google Calendar",
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "urv.patel.dev@gmail.com",
+          "mode": "list",
+          "cachedResultName": "urv.patel.dev@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "updateFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        224
+      ],
+      "id": "a8f247e0-e991-4377-82be-49efdf57006e",
+      "name": "Update event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "X4YoLwPi70RveUZ7",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "google/gemini-3-flash-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        96,
+        224
+      ],
+      "id": "ae538b24-ea73-45e5-9c28-17879302ac4f",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "LWj83cQr8QanKSOo",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "urv.patel.dev@gmail.com",
+          "mode": "list",
+          "cachedResultName": "urv.patel.dev@gmail.com"
+        },
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        608,
+        224
+      ],
+      "id": "9e31f080-9d50-4a44-9a8a-995178a2c62d",
+      "name": "Check calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "X4YoLwPi70RveUZ7",
+          "name": "Google Calendar account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "query": "Set up a meeting with kp1125patel@gmail.com for tomorrow at 1 PM to visit walmart"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Calendar Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete event": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update event": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Calendar Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calendar Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "269d1ba2-4641-48d9-9a3e-3179f042f898",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f3d909286a843c4b65b69062d633d18150a5d1973ddfcb7920746576daeef0e2"
+  },
+  "id": "BsrII3tztLBLWnyz",
+  "tags": []
+}
